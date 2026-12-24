@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  TrollStore build entitlements (CoreTrust fakesign via ldid + TrollStore).
+  Supported TrollStore ranges: iOS 14.0 beta 2 - 16.6.1, 16.7 RC, 17.0 only.
+  These entitlements UNSANDBOX the process and allow a root-spawned helper,
+  but TrollStore is NOT a jailbreak: no launch daemon, no platformization,
+  no tweak injection; root spawn for non-root processes is blocked on 17.6+.
+  Banned (do NOT include; app crashes on A12+ iOS 15+ without PPL bypass):
+    com.apple.private.cs.debugger, dynamic-codesigning,
+    com.apple.private.skip-library-validation
+-->
+<plist version="1.0">
+<dict>
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>com.apple.private.persona-mgmt</key>
+	<true/>
+	<key>com.apple.private.security.container-manager</key>
+	<true/>
+	<key>com.apple.private.MobileContainerManager.allowed</key>
+	<true/>
+	<key>com.apple.private.MobileInstallationHelperService.allowed</key>
+	<true/>
+	<key>com.apple.lsapplicationworkspace.rebuildappdatabases</key>
+	<true/>
+	<key>com.apple.springboard.opensensitiveurl</key>
+	<true/>
+	<key>com.apple.security.exception.files.absolute-path.read-write</key>
+	<array>
+		<string>/</string>
+		<string>/private/var/mobile</string>
+	</array>
+</dict>
+</plist>

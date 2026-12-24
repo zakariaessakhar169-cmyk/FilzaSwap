@@ -1,0 +1,45 @@
+# FileDeck — XcodeGen project definition
+# Build:  `brew install xcodegen zip` then `xcodegen generate`, open FileDeck.xcodeproj
+# Entitlements file is switched per target profile (stock / trollstore / jailbreak).
+
+name: FileDeck
+
+options:
+  bundleIdPrefix: com.filedeck
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    INFOPLIST_FILE: Sources/FileDeck/App/Info.plist
+    # sqlite3 is linked directly for the built-in SQLite viewer
+    OTHER_LDFLAGS: "-lsqlite3"
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_OBJC_BRIDGING_HEADER: Sources/FileDeck/App/FileDeck-Bridging-Header.h
+    CLANG_ENABLE_OBJC_ARC: YES
+
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    minVersion: "0.9.0"
+
+targets:
+  FileDeck:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/FileDeck
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.filedeck.app
+        PRODUCT_NAME: FileDeck
+        # Default for a stock developer build.
+        # Switch to Entitlements/trollstore.plist for a TrollStore build,
+        # and Entitlements/jailbreak.plist for a jailbreak (Theos) build.
+        CODE_SIGN_ENTITLEMENTS: Entitlements/stock.plist
+    dependencies:
+      - package: ZIPFoundation

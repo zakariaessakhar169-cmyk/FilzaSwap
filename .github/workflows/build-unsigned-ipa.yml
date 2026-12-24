@@ -1,0 +1,73 @@
+name: Build unsigned FileDeck IPA
+
+# Builds an UNSIGNED .ipa on a GitHub-hosted macOS runner.
+# The IPA is meant to be signed afterwards (AltStore / SideStore /
+# Sideloadly / ESign / Feather) so the signer writes an
+# application-identifier of the form TEAMID.<installed bundle ID>.
+# hotd0g (iOS 15-18) requires that identifier to name the installed app;
+# it does NOT require a Siri entitlement or an App Group.
+# No secrets, certificates, tokens or passwords are used by this workflow.
+
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned, iphoneos)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project FileDeck.xcodeproj \
+            -scheme FileDeck \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)"
+          test -n "$APP_PATH"
+          echo "App: $APP_PATH"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist" || true
+          rm -rf Payload FileDeck-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry FileDeck-unsigned.ipa Payload
+          shasum -a 256 FileDeck-unsigned.ipa | tee FileDeck-unsigned.ipa.sha256
+          ls -lh FileDeck-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileDeck-unsigned-ipa
+          path: |
+            FileDeck-unsigned.ipa
+            FileDeck-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 14
