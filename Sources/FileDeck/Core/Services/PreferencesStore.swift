@@ -65,7 +65,8 @@ final class PreferencesStore: ObservableObject {
         webdavUseAuth = defaults.bool(forKey: Key.webdavUseAuth)
         webdavUser = defaults.string(forKey: Key.webdavUser) ?? "user"
         webdavPass = defaults.string(forKey: Key.webdavPass) ?? ""
-        webdavPort = defaults.integer(forKey: Key.webdavPort); if !(1024...65535).contains(webdavPort) { webdavPort = 11111 }
+        let storedPort = defaults.integer(forKey: Key.webdavPort)
+        webdavPort = (1024...65535).contains(storedPort) ? storedPort : 11111
         webdavRoot = defaults.string(forKey: Key.webdavRoot) ?? "Documents"
         sortOption = SortOption(rawValue: defaults.string(forKey: Key.favSort) ?? "") ?? .name
     }
