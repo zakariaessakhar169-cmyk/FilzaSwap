@@ -106,11 +106,12 @@ final class FilesModel: ObservableObject {
         let entries = stores.clipboard
         guard !entries.isEmpty else { return }
         let urls = entries.compactMap { URL(fileURLWithPath: $0.path) }
+        let items = urls.compactMap { try? fs.makeItem(for: $0) }
         do {
             if entries.first?.operation == .copy {
-                try fs.copy(urls, to: currentURL)
+                try fs.copy(items, to: currentURL)
             } else {
-                try fs.move(urls, to: currentURL)
+                try fs.move(items, to: currentURL)
                 stores.clearClipboard()
             }
             Haptics.success()

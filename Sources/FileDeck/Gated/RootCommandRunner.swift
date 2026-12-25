@@ -62,6 +62,21 @@ final class RootCommandRunner: ObservableObject {
             return (process.terminationStatus, out)
         } catch let e as RootError { throw e }
         catch { throw RootError.executableName(launchPath, code: -1) }
+        #else
+        // iOS: posix_spawn the whitelisted helper. Output is not captured;
+        // privileged operations only need the exit status.
+        var pid: pid_t = 0
+        var argv: [UnsafeMutablePointer<CChar>?] = ([launchPath] + args).map { strdup($0) }
+        argv.append(nil)
+        defer { for p in argv where p != nil { free(p) } }
+        let spawnResult = posix_spawn(&pid, launchPath, nil, nil, argv, environ)
+        if spawnResult != 0 { throw RootError.execution(launchPath, Int32(spawnResult)) }
+        var status: Int32 = 0
+        if waitpid(pid, &status, 0) < 0 { throw RootError.execution(launchPath, -1) }
+        let code = (status >> 8) & 0xFF
+        if code != 0 { throw RootError.execution(launchPath, code) }
+        return (code, "")
+        #endif
     }
 
     // MARK: High-level whitelisted operations

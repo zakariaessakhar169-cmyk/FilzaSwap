@@ -94,8 +94,10 @@ final class WebDAVServer: ObservableObject {
                let addr = ifa.pointee.ifa_addr, addr.pointee.sa_family == UInt8(AF_INET) {
                 let host = addr.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { sin in
                     var buffer = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-                    getnameinfo(&sin.pointee, socklen_t(MemoryLayout<sockaddr_in>.size),
-                                &buffer, socklen_t(NI_MAXHOST), nil, 0, NI_NUMERICHOST)
+                    sin.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+                        _ = getnameinfo(sa, socklen_t(MemoryLayout<sockaddr_in>.size),
+                                        &buffer, socklen_t(NI_MAXHOST), nil, 0, NI_NUMERICHOST)
+                    }
                     return String(cString: buffer)
                 }
                 let name = String(cString: ifa.pointee.ifa_name)
@@ -119,7 +121,7 @@ final class WebDAVServer: ObservableObject {
 
     private func receiveHeaders(connection: NWConnection, buffer: Data, root: URL,
                                 user: String, password: String, useAuth: Bool) {
-        connection.receive(minimumInLength: 1, maximumInLength: 1 << 20) { [weak self] data, _, _, err in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, _, err in
             guard let self else { connection.cancel(); return }
             var accumulated = buffer
             if let data { accumulated.append(data) }
@@ -166,7 +168,7 @@ final class WebDAVServer: ObservableObject {
     private func receiveBody(connection: NWConnection, accumulated: Data, remaining: Int,
                              request: WebDAVRequest, root: URL,
                              completion: @escaping (Data) -> Void) {
-        connection.receive(minimumInLength: 1, maximumInLength: remaining) { data, _, _, _ in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: remaining) { data, _, _, _ in
             var next = accumulated
             if let data { next.append(data) }
             if next.count >= (request.contentLength ?? 0) {
@@ -220,11 +222,11 @@ final class WebDAVServer: ObservableObject {
             }
         case "COPY", "MOVE":
             guard let destHeader = request.headers["destination"],
-                  let destURL = URL(string: destHeader),
-                  let dest = self.safePath(root: root, rel: destURL.path) else {
+                  let destURL = URL(string: destHeader) else {
                 respond(connection: connection, status: "403 Forbidden", headers: [("Content-Length", "0")], body: nil)
                 return
             }
+            let dest = self.safePath(root: root, rel: destURL.path)
             HotdogAccessManager.shared.grantForMutation(url: dest)
             do {
                 try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -254,7 +256,7 @@ final class WebDAVServer: ObservableObject {
             return
         }
         let attrs = try? FileManager.default.attributesOfItem(atPath: path.path)
-        let size = (attrs?[.size] as? NSNumber)?.int64 ?? 0
+        let size = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
         let mime = mime(for: path.pathExtension)
         var headers: [(String, String)] = [("Content-Type", mime), ("Content-Length", String(size))]
         if let date = attrs?[.modificationDate] as? Date { headers.append(("Last-Modified", httpDate(date))) }
@@ -280,7 +282,7 @@ final class WebDAVServer: ObservableObject {
             let rel = "/" + url.path.dropFirst(root.path.count).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
             let isDir = (attrs?[.type] as? FileAttributeType) == .typeDirectory
-            let size = (attrs?[.size] as? NSNumber)?.int64 ?? 0
+            let size = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
             let date = attrs?[.modificationDate] as? Date ?? Date()
             xml += "<D:response><D:href>\(escape(rel))</D:href><D:propstat><D:prop>"
             xml += "<D:displayname>\(escape(url.lastPathComponent))</D:displayname>"

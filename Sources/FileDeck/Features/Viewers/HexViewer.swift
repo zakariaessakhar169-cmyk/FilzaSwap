@@ -48,14 +48,14 @@ struct HexViewer: View {
                 }
             }
         }
-        .onAppear(load)
+        .onAppear(perform: load)
     }
 
     private func load() {
         HotdogAccessManager.shared.grantForMutation(url: url)
         do {
             let attrs = try FileManager.default.attributesOfItem(atPath: url.path)
-            total = Int((attrs[.size] as? NSNumber)?.int64 ?? 0)
+            total = Int((attrs[.size] as? NSNumber)?.int64Value ?? 0)
             let handle = try FileHandle(forReadingFrom: url)
             let data = handle.readData(ofLength: 4096 * 16)
             try? handle.close()

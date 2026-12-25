@@ -38,14 +38,14 @@ struct TextViewerView: View {
                                              set: { message = $0?.text })) { msg in
             Alert(title: Text("Text viewer"), message: Text(msg.text), dismissButton: .default(Text("OK")))
         }
-        .onAppear(load)
+        .onAppear(perform: load)
     }
 
     private func load() {
         HotdogAccessManager.shared.grantForMutation(url: url)
         do {
             let attrs = try FileManager.default.attributesOfItem(atPath: url.path)
-            let size = (attrs[.size] as? NSNumber)?.int64 ?? 0
+            let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
             readOnly = size > maxEditableBytes
             let handle = try FileHandle(forReadingFrom: url)
             let data = handle.readData(ofLength: Int(min(size, 4 * 1024 * 1024)))

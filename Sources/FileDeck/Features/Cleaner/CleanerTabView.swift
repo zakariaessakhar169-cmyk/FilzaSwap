@@ -4,6 +4,7 @@ struct CleanerTabView: View {
     @Environment(\.accent) private var accent
     @StateObject private var scanner = CleanerScanner.shared
     @ObservedObject private var priv = PrivilegeManager.shared
+    @State private var message: String?
 
     var body: some View {
         NavigationView {

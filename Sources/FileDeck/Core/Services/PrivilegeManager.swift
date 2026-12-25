@@ -38,7 +38,7 @@ final class PrivilegeManager: ObservableObject {
     let euid: Int32
 
     private init() {
-        euid = geteuid()
+        euid = Int32(geteuid())
         let appContainers = "/private/var/mobile/Containers/Data/Application"
         rootReadable = (try? FileManager.default.contentsOfDirectory(atPath: appContainers)) != nil
         if euid == 0 { tier = .rooted }

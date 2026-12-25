@@ -6,8 +6,8 @@ struct OutlineNode: Identifiable {
     let id = UUID()
     let key: String
     let valueSummary: String
-    let children: [OutlineNode]
-    var isContainer: Bool { !children.isEmpty }
+    let children: [OutlineNode]?
+    var isContainer: Bool { !(children ?? []).isEmpty }
 
     static func children(of object: Any?, depth: Int = 0) -> [OutlineNode] {
         guard let object, depth < 32 else { return [] }

@@ -102,7 +102,7 @@ final class CleanerScanner: ObservableObject {
             let cat = categories[index]
             switch cat.id {
             case "urlcache":
-                URLCache.shared.removeCachedResponses()
+                URLCache.shared.removeAllCachedResponses()
             case "imports":
                 deleteChildren(cat.locations, olderThanDays: 7)
             case "otherapps":

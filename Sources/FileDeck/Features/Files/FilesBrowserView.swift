@@ -34,7 +34,7 @@ struct FilesBrowserView: View {
             .toolbar { toolbar }
             .searchable(text: $model.query, prompt: "Search current folder")
             .fileImporter(isPresented: $importShown, allowedContentTypes: [.item],
-                          allowsMultipleContent: true) { result in
+                          allowsMultipleSelection: true) { result in
                 handleImport(result)
             }
             .sheet(item: $model.infoItem) { FileInfoView(item: $0, model: model) }

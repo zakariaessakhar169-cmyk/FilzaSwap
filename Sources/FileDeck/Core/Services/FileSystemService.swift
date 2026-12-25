@@ -132,7 +132,7 @@ final class FileSystemService {
     }
 
     func sorted(_ items: [FileItem], by sort: SortOption) -> [FileItem] {
-        items.sorted { lhs, rhs in
+        items.sorted(by: { (lhs: FileItem, rhs: FileItem) -> Bool in
             if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory && !rhs.isDirectory }
             switch sort {
             case .name: return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
@@ -140,7 +140,7 @@ final class FileSystemService {
             case .size: return (lhs.size ?? 0) > (rhs.size ?? 0)
             case .type: return lhs.name.pathExtension.lowercased() < rhs.name.pathExtension.lowercased()
             }
-        }
+        })
     }
 
     func search(in url: URL, query: String, showHidden: Bool) throws -> [FileItem] {

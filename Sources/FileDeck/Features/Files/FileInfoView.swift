@@ -10,12 +10,24 @@ struct FileInfoView: View {
     @ObservedObject private var priv = PrivilegeManager.shared
     @ObservedObject private var runner = RootCommandRunner.shared
 
-    @State private var read = true, write = false, exec = false
-    @State private var groupRead = true, groupWrite = false, groupExec = false
-    @State private var otherRead = true, otherWrite = false, otherExec = false
-    @State private var ownerText = "mobile", groupText = "mobile"
+    @State private var read = true
+    @State private var write = false
+    @State private var exec = false
+    @State private var groupRead = true
+    @State private var groupWrite = false
+    @State private var groupExec = false
+    @State private var otherRead = true
+    @State private var otherWrite = false
+    @State private var otherExec = false
+    @State private var ownerText = "mobile"
+    @State private var groupText = "mobile"
     @State private var message: String?
     @State private var share = false
+
+    init(item: FileItem, model: FilesModel) {
+        self.item = item
+        self.model = model
+    }
 
     private var mode: Int {
         var m = 0

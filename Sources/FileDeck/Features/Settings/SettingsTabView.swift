@@ -23,8 +23,8 @@ struct SettingsTabView: View {
             .navigationTitle("Settings")
             .fileImporter(isPresented: $carrierPicker, allowedContentTypes: [.folder]) { result in
                 switch result {
-                case .success(let urls):
-                    if let url = urls.first {
+                case .success(let url):
+                    do {
                         hotdogMessage = hotdog.setCarrier(url: url)
                             ? "Carrier saved. Now tap Test access."
                             : "That folder has no FileProvider bookmark. Pick a folder under On My iPhone or iCloud Drive."

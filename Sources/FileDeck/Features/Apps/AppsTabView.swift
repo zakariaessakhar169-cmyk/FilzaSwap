@@ -36,7 +36,8 @@ struct AppsTabView: View {
             }
             .sheet(item: $selected) { entry in AppDetailView(entry: entry, service: service) }
             .fileImporter(isPresented: $importShown,
-                          allowedContentTypes: [.item]) { result in
+                          allowedContentTypes: [.item],
+                          allowsMultipleSelection: true) { result in
                 if case .success(let urls) = result { importShare = urls }
             }
             .sheet(isPresented: Binding(get: { !importShare.isEmpty },
@@ -172,7 +173,7 @@ struct AppDetailView: View {
                     catch { message = error.localizedDescription }
                 } else { message = "No backup found." }
             }
-            actionButton("Uninstall", "trash", destructive: true, enabled: priv.fullyRooted) {
+            actionButton("Uninstall", "trash", enabled: priv.fullyRooted, destructive: true) {
                 do { try service.uninstall(entry); service.load(); dismiss() }
                 catch { message = error.localizedDescription }
             }
