@@ -11,7 +11,7 @@ struct ArchiveView: View {
 
     private var destination: URL {
         item.url.deletingLastPathComponent()
-            .appendingPathComponent(item.name.deletingPathExtension())
+            .appendingPathComponent(item.name.deletingPathExtension)
     }
 
     private var formatNote: String {
@@ -106,7 +106,7 @@ struct PackageView: View {
 
     private func inspectPayload() {
         let dest = item.url.deletingLastPathComponent()
-            .appendingPathComponent("Payload-" + item.name.deletingPathExtension())
+            .appendingPathComponent("Payload-" + item.name.deletingPathExtension)
         do {
             try ArchiveService.shared.extract(fileAt: item.url, to: dest)
             message = "Payload extracted to “\(dest.lastPathComponent)”."
