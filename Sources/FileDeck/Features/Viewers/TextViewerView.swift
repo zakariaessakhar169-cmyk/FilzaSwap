@@ -28,8 +28,8 @@ struct TextViewerView: View {
             } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
         }
         .toolbar {
-            if !readOnly {
-                ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if !readOnly {
                     Button("Save") { save() }
                 }
             }
