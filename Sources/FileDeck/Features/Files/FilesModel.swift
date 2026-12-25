@@ -153,7 +153,7 @@ final class FilesModel: ObservableObject {
     }
 
     func extract(_ item: FileItem) {
-        let dest = currentURL.appendingPathComponent(item.name.deletingPathExtension)
+        let dest = currentURL.appendingPathComponent(item.name.deletingPathExtension())
         do { try ArchiveService.shared.extract(fileAt: item.url, to: dest); reload(); Haptics.success() }
         catch { errorMessage = error.localizedDescription; Haptics.error() }
     }
